@@ -1,0 +1,66 @@
+name: Build libvips
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target:
+          - x86_64-w64-mingw32.shared
+          - x86_64-w64-mingw32.static
+          - i686-w64-mingw32.shared
+          - i686-w64-mingw32.static
+          - aarch64-w64-mingw32.shared
+          - aarch64-w64-mingw32.static
+        package:
+          - vips-web
+          - vips-all
+        ffi-compat:
+          - true
+          - false
+        exclude:
+          - target: x86_64-w64-mingw32.static
+            package: vips-all
+            ffi-compat: false
+          - target: i686-w64-mingw32.static
+            package: vips-all
+            ffi-compat: false
+          - target: aarch64-w64-mingw32.static
+            package: vips-all
+            ffi-compat: false
+          - target: x86_64-w64-mingw32.static
+            package: vips-all
+            ffi-compat: true
+          - target: i686-w64-mingw32.static
+            package: vips-all
+            ffi-compat: true
+          - target: aarch64-w64-mingw32.static
+            package: vips-all
+            ffi-compat: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Checkout libvips/build-win64-mxe
+        uses: actions/checkout@v7
+        with:
+          repository: libvips/build-win64-mxe
+          path: build-win64-mxe
+      - name: Apply patches
+        run: |
+          cd build-win64-mxe
+          git apply ../patches/allow-static-gpl-build.diff
+      - name: Build
+        run: |
+          cd build-win64-mxe
+          if ${{ matrix.ffi-compat }}; then
+            ./build.sh --target ${{ matrix.target }} --with-hevc --with-jpegli --with-ffi-compat ${{ matrix.package }}
+          else
+            ./build.sh --target ${{ matrix.target }} --with-hevc --with-jpegli ${{ matrix.package }}
+          fi
+      - name: Upload assets
+        uses: actions/upload-artifact@v7
+        with:
+          path: build-win64-mxe/packaging/*.zip

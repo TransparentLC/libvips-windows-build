@@ -1,0 +1,14 @@
+diff --git a/build.sh b/build.sh
+index b10ea53..6b60e47 100755
+--- a/build.sh
++++ b/build.sh
+@@ -119,8 +119,7 @@ if [ "$build_web_variant" = true ] && [ "$build_all_variant" = true ]; then
+ fi
+
+ if [ "$targets_static" = true ] && [ "$contains_gpl_libs" = true ]; then
+-  echo "ERROR: Distributing a statically linked library against GPL libraries, without releasing the code as GPL, violates the GPL license." >&2
+-  exit 1
++  echo "WARNING Distributing a statically linked library against GPL libraries, without releasing the code as GPL, violates the GPL license." >&2
+ fi
+
+ if [ "$targets_shared" = true ] && [ "$with_ffi_compat" = true ]; then
