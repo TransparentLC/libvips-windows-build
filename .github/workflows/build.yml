@@ -56,4 +56,5 @@ jobs:
       - name: Upload assets
         uses: actions/upload-artifact@v7
         with:
+          name: ${{ matrix.package }}-${{ matrix.architecture }}-${{ matrix.linking }}-${{ case(matrix.with-hevc, 'with-hevc', 'without-hevc') }}-${{ case(matrix.with-ffi-compat, 'with-ffi-compat', 'without-ffi-compat') }}
           path: build-win64-mxe/packaging/*.zip
