@@ -2,6 +2,11 @@ name: Build libvips
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: The branch, tag or SHA of libvips/build-win64-mxe to be built
+        required: false
+        type: string
 
 jobs:
   build:
@@ -40,6 +45,7 @@ jobs:
         with:
           repository: libvips/build-win64-mxe
           path: build-win64-mxe
+          ref: ${{ github.event.inputs.ref }}
       # - name: Apply patches
       #   run: |
       #     cd build-win64-mxe
